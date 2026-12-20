@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpedEx — Express Courier &amp; Logistics</title>
+  <link rel="icon" type="image/svg+xml" href="spedex-mark.svg" />
+  <meta name="description" content="Delivering value, every time. Same-day Greater Malé delivery, nationwide atoll express, international freight &amp; shopping suites, and COD solutions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="hero-map" id="hero-map" aria-hidden="true">
+    <svg class="map-svg" id="hero-map-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="mvSpotG">
+          <stop offset="0" stop-color="#fff" />
+          <stop offset=".55" stop-color="#fff" stop-opacity=".45" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+        <mask id="mvSpotM" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <circle id="mvSpot" cx="-999" cy="-999" r="175" fill="url(#mvSpotG)" />
+        </mask>
+        <path id="mvDots" d="" />
+      </defs>
+
+      <!-- Subtle nautical graticule -->
+      <g class="mv-grat">
+        <line x1="662" y1="0" x2="662" y2="900" />
+        <line x1="0" y1="628" x2="1440" y2="628" stroke-dasharray="3 7" />
+        <text x="726" y="621">0° EQUATOR</text>
+      </g>
+
+      <!-- Faint perimeter atoll & Sri Lanka contours -->
+      <g class="mv-coast" id="mvCoast"></g>
+
+      <!-- Crisp dot-matrix islands + interactive spotlight layer -->
+      <use href="#mvDots" class="mv-d" />
+      <use href="#mvDots" class="mv-d2" mask="url(#mvSpotM)" />
+
+      <!-- Air & sea dispatch arcs -->
+      <g class="mv-routes">
+        <path class="mv-rt-base" d="M 668 380 Q 628 265 650 155" />
+        <path class="mv-rt-base" d="M 668 380 Q 635 330 628 282" />
+        <path class="mv-rt-base" d="M 668 380 Q 684 325 678 270" />
+        <path class="mv-rt-base" d="M 668 380 Q 678 490 648 585 Q 642 628 646 668" />
+        <path class="mv-rt-base" d="M 668 380 Q 775 215 954 152" />
+        <path class="mv-rt-base" d="M 668 380 Q 575 225 458 122" />
+        <path class="mv-rt-base" d="M 668 380 Q 920 250 1195 215" />
+
+        <path class="mv-rt-flow" d="M 668 380 Q 628 265 650 155" />
+        <path class="mv-rt-flow" d="M 668 380 Q 678 490 648 585 Q 642 628 646 668" />
+        <path class="mv-rt-flow" d="M 668 380 Q 775 215 954 152" />
+        <path class="mv-rt-flow" d="M 668 380 Q 575 225 458 122" />
+        <path class="mv-rt-flow" d="M 668 380 Q 920 250 1195 215" />
+      </g>
+
+      <!-- Geometric hub pins & crisp labels -->
+      <g class="mv-nodes">
+        <circle class="mv-pulse-ring" cx="668" cy="380" r="8" />
+        <circle class="mv-ring" cx="668" cy="380" r="8" />
+        <circle class="mv-pin mv-pin-main" cx="668" cy="380" r="3.5" />
+        <text class="mv-label mv-label-main" x="652" y="384" text-anchor="end">MALÉ</text>
+
+        <circle class="mv-ring" cx="650" cy="155" r="6" />
+        <circle class="mv-pin" cx="650" cy="155" r="2.5" />
+        <text class="mv-label" x="636" y="159" text-anchor="end">KULHUDHUFFUSHI</text>
+
+        <circle class="mv-ring" cx="954" cy="152" r="6.5" />
+        <circle class="mv-pin" cx="954" cy="152" r="2.8" />
+        <text class="mv-label" x="968" y="156">COLOMBO</text>
+
+        <circle class="mv-ring" cx="648" cy="585" r="6" />
+        <circle class="mv-pin" cx="648" cy="585" r="2.5" />
+        <text class="mv-label" x="634" y="589" text-anchor="end">THINADHOO</text>
+
+        <circle class="mv-ring" cx="646" cy="668" r="6" />
+        <circle class="mv-pin" cx="646" cy="668" r="2.5" />
+        <text class="mv-label" x="632" y="672" text-anchor="end">ADDU</text>
+
+        <text class="mv-label mv-label-soft" x="452" y="114" text-anchor="end">DUBAI ↗</text>
+        <text class="mv-label mv-label-soft" x="1202" y="219">KUALA LUMPUR ↗</text>
+      </g>
+    </svg>
+  </div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="stage-blackout" class="stage-blackout" aria-hidden="true"></div>
+
+  <header class="top" id="top">
+    <div class="top-inner">
+      <a class="brand" href="#home" aria-label="SpedEx home">
+        <img class="brand-logo logo-white" src="spedex-logo-white.svg" alt="SpedEx" height="30" />
+        <img class="brand-logo logo-green" src="spedex-logo.svg" alt="SpedEx" height="30" />
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#numbers">About us</a>
+        <a href="#services">Services</a>
+        <a href="#routes">Tracking</a>
+        <a href="#rates">Rates</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <button type="button" class="btn btn-primary top-cta" data-open-talk>Talk with us</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO -->
+    <section class="cover" id="home" data-theme="dark">
+      <div class="cover-inner">
+        <div class="cover-copy">
+          <h1 class="hero-title">
+            Delivering value.<br />
+            Every parcel,<br />
+            <span class="accent">every time.</span>
+          </h1>
+          <p class="hero-sub">
+            Same-day Greater Malé delivery, nationwide atoll express, and international freight corridors for businesses and shoppers.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-open-talk>
+              Talk with us <span aria-hidden="true">→</span>
+            </button>
+            <a href="#services" class="btn btn-ghost">Our services</a>
+          </div>
+
+          <div class="track-card">
+            <form class="track-form" id="track-form" novalidate>
+              <label class="track-label" for="track-input">Track a parcel</label>
+              <div class="track-row">
+                <span class="track-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                    <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
+                  </svg>
+                </span>
+                <input
+                  id="track-input"
+                  type="text"
+                  placeholder="Tracking number, e.g. SX 4821 7730"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-primary btn-sm">Track</button>
+              </div>
+            </form>
+
+            <div class="track-result" id="track-result" hidden>
+              <div class="track-res-head">
+                <div>
+                  <div class="track-res-status">In transit to Hulhumalé</div>
+                  <div class="track-res-id" id="track-res-id">SX 4821 7730</div>
+                </div>
+                <button type="button" class="icon-close" id="track-close" aria-label="Close tracking result">×</button>
+              </div>
+              <div class="track-steps" aria-label="Delivery progress">
+                <span class="done">Picked up</span>
+                <span class="done">Malé Hub</span>
+                <span class="active">Sinamalé Express</span>
+                <span>Hulhumalé Hub</span>
+                <span>Delivered</span>
+              </div>
+              <p class="track-res-note">Expected today by 6:30 pm. Sample demo tracking status.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DRIVE: Container opens and camera flies inside -->
+    <div class="drive" id="drive" data-theme="dark" aria-hidden="true"></div>
+
+    <!-- 3. NUMBERS: 3D SpedEx Box + 4 stepped metrics -->
+    <section class="stats" id="numbers" data-theme="dark">
+      <div class="stats-sticky">
+        <div class="stats-grid">
+          <div class="stats-stage-spacer" aria-hidden="true"></div>
+          <div class="stats-panel">
+            <div class="stats-intro">
+              <h2 class="sec-title">SpedEx in numbers</h2>
+              <p class="sec-lead">
+                One network and one accountable team. Your parcels move the way your business needs: on time, tracked, and settled without chasing.
+              </p>
+              <button type="button" class="btn btn-primary" data-open-talk>Talk with us</button>
+              <div class="scroll-cue">KEEP SCROLLING FOR THE NUMBERS</div>
+            </div>
+
+            <div class="stats-counter-wrap">
+              <div class="stats-counter-head">
+                <span>The numbers so far</span>
+                <span class="mono" id="stat-index">01 / 04</span>
+              </div>
+              <div class="stat-cards">
+                <article class="stat-card is-active" data-stat="0">
+                  <div class="stat-num">20 Atolls</div>
+                  <p class="stat-desc">Nationwide island coverage across Greater Malé, regional hubs, and outer resorts.</p>
+                </article>
+                <article class="stat-card" data-stat="1">
+                  <div class="stat-num">98.6%</div>
+                  <p class="stat-desc">Delivered on the day we promised with automated SMS &amp; WhatsApp updates.</p>
+                </article>
+                <article class="stat-card" data-stat="2">
+                  <div class="stat-num">24h</div>
+                  <p class="stat-desc">Next-day international air express corridors from Colombo &amp; Kuala Lumpur.</p>
+                </article>
+                <article class="stat-card" data-stat="3">
+                  <div class="stat-num">500K+</div>
+                  <p class="stat-desc">Parcels handled for e-commerce stores, wholesalers, and individual shoppers.</p>
+                </article>
+              </div>
+              <div class="stat-bars" aria-hidden="true">
+                <span class="is-active"></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SEAL: 3D Kraft Box + 3D Tape Dispenser -> 3D SPEDEX Crane & Truck Load -->
+    <section class="seal" id="seal" data-theme="kraft"></section>
+
+    <!-- 5. SERVICES: 3D Curved SpedEx Green Highway + 5 Services -->
+    <section class="svc" id="services" data-theme="light">
+      <div class="svc-head" id="svcHead">
+        <div class="eyebrow dark">WHAT WE DO</div>
+        <h2 class="sec-title dark">Our services</h2>
+        <p class="sec-lead dark">
+          One fleet and one accountable team. Use one service or all five, and scale effortlessly as your orders grow.
+        </p>
+      </div>
+
+      <div class="svc-list" id="svcList">
+            <article class="svc-item">
+              <div class="svc-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                </svg>
+              </div>
+              <div class="svc-body">
+                <span class="mono svc-num">01</span>
+                <h3>Same-day Greater Malé delivery</h3>
+                <p>Book by 1 pm and your customer receives it the same evening across Malé, Hulhumalé, and Vilimalé.</p>
+                <div class="svc-tags"><span>Delivered by 9 pm</span><span>Greater Malé</span></div>
+              </div>
+            </article>
+
+            <article class="svc-item">
+              <div class="svc-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="10" r="3" />
+                  <path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8Z" />
+                </svg>
+              </div>
+              <div class="svc-body">
+                <span class="mono svc-num">02</span>
+                <h3>Atoll &amp; island express</h3>
+                <p>Scheduled air and sea express routes to 20 atolls—from Kulhudhuffushi to Addu City—with every scan live-tracked.</p>
+                <div class="svc-tags"><span>20 atolls</span><span>Sea &amp; air express</span></div>
+              </div>
+            </article>
+
+            <article class="svc-item">
+              <div class="svc-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                </svg>
+              </div>
+              <div class="svc-body">
+                <span class="mono svc-num">03</span>
+                <h3>International freight &amp; suites</h3>
+                <p>Next-day air freight from Sri Lanka and Malaysia, plus dedicated overseas shopping suites in Dubai, China, UK, and US.</p>
+                <div class="svc-tags"><span>24h LK &amp; MY</span><span>Overseas suites</span></div>
+              </div>
+            </article>
+
+            <article class="svc-item">
+              <div class="svc-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                  <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
+                </svg>
+              </div>
+              <div class="svc-body">
+                <span class="mono svc-num">04</span>
+                <h3>Storage suites &amp; fulfilment</h3>
+                <p>Send inventory to our Malé or Hulhumalé warehouse once. We store it, pick each order, pack in SpedEx boxes, and dispatch.</p>
+                <div class="svc-tags"><span>Warehouse rental</span><span>Same-day dispatch</span></div>
+              </div>
+            </article>
+
+            <article class="svc-item">
+              <div class="svc-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="2" y="6" width="20" height="12" rx="2" />
+                  <circle cx="12" cy="12" r="2.5" />
+                </svg>
+              </div>
+              <div class="svc-body">
+                <span class="mono svc-num">05</span>
+                <h3>Cash on delivery &amp; returns</h3>
+                <p>Our riders collect MVR cash or transfer at the door. Funds settle to your bank the next working day, matched to every order.</p>
+                <div class="svc-tags"><span>Next-day payout</span><span>Itemised ledger</span></div>
+              </div>
+            </article>
+          </div>
+    </section>
+
+    <!-- 6. HOW IT WORKS: 4 Steps with horizontal mini-truck -->
+    <section class="how" id="how" data-theme="light">
+      <div class="how-sticky">
+        <div class="how-inner">
+          <div class="how-head">
+            <h2 class="sec-title dark">From pickup to doorstep<br />in four steps</h2>
+            <p class="sec-lead dark">
+              You book once. We handle every hand-off after that, and you can watch each milestone live.
+            </p>
+          </div>
+
+          <div class="how-track">
+            <div class="how-rail">
+              <div class="how-fill" id="how-fill"></div>
+            </div>
+            <div class="how-van" id="how-van" aria-hidden="true">
+              <svg viewBox="0 0 60 28" width="54" height="25">
+                <rect x="2" y="3" width="38" height="22" rx="3" fill="#FFFFFF" stroke="#CFD9D1" stroke-width="1.5" />
+                <circle cx="20" cy="14" r="5" fill="#2DA938" />
+                <rect x="42" y="5" width="15" height="18" rx="4" fill="#1C261E" />
+                <rect x="52" y="7" width="4" height="4" rx="1" fill="#FFE680" />
+                <rect x="52" y="17" width="4" height="4" rx="1" fill="#FFE680" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="how-steps" id="how-steps">
+            <article class="how-step is-active" data-step="0">
+              <div class="how-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="6" y="3" width="12" height="18" rx="2" />
+                  <path d="M10 17h4" />
+                </svg>
+              </div>
+              <span class="mono how-num">01</span>
+              <h3>Book</h3>
+              <p>Add orders in the SpedEx portal, upload a sheet, or connect your online store.</p>
+            </article>
+
+            <article class="how-step" data-step="1">
+              <div class="how-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                </svg>
+              </div>
+              <span class="mono how-num">02</span>
+              <h3>Pickup &amp; sort</h3>
+              <p>A rider collects from your door or kiosk. At our hub every parcel is weighed, labelled, and sealed.</p>
+            </article>
+
+            <article class="how-step" data-step="2">
+              <div class="how-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                  <path d="M15 18H9" />
+                  <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                  <circle cx="17" cy="18" r="2" />
+                  <circle cx="7" cy="18" r="2" />
+                </svg>
+              </div>
+              <span class="mono how-num">03</span>
+              <h3>On the move</h3>
+              <p>Each hub and ferry scan updates a live tracking link sent by SMS and WhatsApp.</p>
+            </article>
+
+            <article class="how-step" data-step="3">
+              <div class="how-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="m5 12 5 5L20 7" />
+                </svg>
+              </div>
+              <span class="mono how-num">04</span>
+              <h3>Delivered &amp; paid</h3>
+              <p>Digital proof of delivery lands in your portal and COD settles to your bank the next working day.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. COVERAGE: Split-flap Departure Board -->
+    <section class="routes" id="routes" data-theme="dark">
+      <div class="routes-inner">
+        <div class="routes-head">
+          <div>
+            <div class="eyebrow">COVERAGE</div>
+            <h2 class="sec-title">Leaving the<br />Malé hub today</h2>
+          </div>
+          <p class="sec-lead">
+            Daily island express dispatches across all 20 atolls plus direct air &amp; sea corridors from Sri Lanka, Malaysia, and Dubai.
+          </p>
+        </div>
+
+        <div class="board-bar">
+          <div class="board-tabs" role="tablist" aria-label="Filter dispatch routes">
+            <button type="button" class="board-tab is-active" role="tab" aria-selected="true" data-filter="all">All</button>
+            <button type="button" class="board-tab" role="tab" aria-selected="false" data-filter="atolls">Atolls</button>
+            <button type="button" class="board-tab" role="tab" aria-selected="false" data-filter="intl">International</button>
+          </div>
+          <button type="button" class="board-pause mono" id="board-pause">Pause</button>
+        </div>
+
+        <div class="vestaboard-wrap">
+          <div class="vestaboard" id="board" role="region" aria-label="Today's SpedEx dispatch schedule">
+            <div class="vb-grid" id="board-grid"></div>
+            <div class="vb-brand" aria-hidden="true">SPEDEX</div>
+          </div>
+        </div>
+
+        <div class="city-pills" aria-label="Key destinations">
+          <button type="button" class="city-pill" data-city="MALÉ">Malé</button>
+          <button type="button" class="city-pill" data-city="HULHUMALÉ">Hulhumalé</button>
+          <button type="button" class="city-pill" data-city="ADDU CITY">Addu City</button>
+          <button type="button" class="city-pill" data-city="FUVAHMULAH">Fuvahmulah</button>
+          <button type="button" class="city-pill" data-city="KULHUDHUFFUSHI">Kulhudhuffushi</button>
+          <button type="button" class="city-pill" data-city="THINADHOO">Thinadhoo</button>
+          <button type="button" class="city-pill" data-city="NAIFARU">Naifaru</button>
+          <button type="button" class="city-pill" data-city="EYDHAFUSHI">Eydhafushi</button>
+          <button type="button" class="city-pill" data-city="MAAFUSHI">Maafushi</button>
+          <button type="button" class="city-pill" data-city="COLOMBO">Colombo</button>
+          <button type="button" class="city-pill" data-city="KUALA LUMPUR">Kuala Lumpur</button>
+          <button type="button" class="city-pill" data-city="DUBAI">Dubai</button>
+          <button type="button" class="city-pill" data-city="GUANGZHOU">Guangzhou</button>
+          <span class="pill-more">and 180+ islands</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. RATES: Interactive MVR Calculator -->
+    <section class="lsec rates" id="rates" data-theme="light">
+      <div class="rates-grid">
+        <div class="rates-copy">
+          <div class="eyebrow dark">RATES</div>
+          <h2 class="sec-title dark">What will<br />it cost?</h2>
+          <p class="sec-lead dark">
+            Pick a corridor and a weight. No sign-up fee, no monthly minimum—pay only for parcels that move.
+          </p>
+          <ul class="perks">
+            <li><span class="check" aria-hidden="true">✓</span> Free doorstep pickup in Greater Malé</li>
+            <li><span class="check" aria-hidden="true">✓</span> Cover up to MVR 5,000 on every parcel</li>
+            <li><span class="check" aria-hidden="true">✓</span> Volume discounts from 250 parcels a month</li>
+          </ul>
+        </div>
+
+        <div class="rate-card">
+          <div class="rate-selects">
+            <div class="field">
+              <label for="rate-from">From</label>
+              <select id="rate-from">
+                <option value="Malé">Malé</option>
+                <option value="Hulhumalé">Hulhumalé</option>
+                <option value="Colombo (LK)">Colombo (LK)</option>
+                <option value="Kuala Lumpur (MY)">Kuala Lumpur (MY)</option>
+                <option value="Dubai (UAE)">Dubai (UAE)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rate-to">To</label>
+              <select id="rate-to">
+                <option value="Hulhumalé">Hulhumalé</option>
+                <option value="Malé">Malé</option>
+                <option value="Addu City">Addu City</option>
+                <option value="Fuvahmulah">Fuvahmulah</option>
+                <option value="Kulhudhuffushi">Kulhudhuffushi</option>
+                <option value="Thinadhoo">Thinadhoo</option>
+                <option value="Maafushi">Maafushi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rate-weight">
+            <div class="rate-weight-head">
+              <label for="rate-weight">Weight</label>
+              <span class="mono" id="rate-weight-val">1.0 kg</span>
+            </div>
+            <input id="rate-weight" type="range" min="0.5" max="30" step="0.5" value="1" />
+          </div>
+
+          <div class="rate-speed">
+            <span class="rate-label">Speed</span>
+            <div class="seg" role="group" aria-label="Delivery speed">
+              <button type="button" class="seg-btn is-active" data-speed="standard">Standard</button>
+              <button type="button" class="seg-btn" data-speed="express">Express</button>
+              <button type="button" class="seg-btn" data-speed="sameday">Same day</button>
+            </div>
+          </div>
+
+          <label class="cod-toggle">
+            <input type="checkbox" id="rate-cod" checked />
+            <span class="switch" aria-hidden="true"></span>
+            <span>Collect cash on delivery</span>
+          </label>
+
+          <div class="rate-output">
+            <div>
+              <div class="rate-out-lbl">Estimated price</div>
+              <div class="rate-price" id="rate-price">MVR 45</div>
+            </div>
+            <div class="rate-eta">
+              <div class="rate-out-lbl">Arrives</div>
+              <div class="rate-eta-val" id="rate-eta">Same day / 24h</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="rate-book">Book a pickup</button>
+          <p class="rate-footnote">Sample rates for this SpedEx web experience.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FOR SELLERS: Dashboard Showcase -->
+    <section class="lsec app" id="app" data-theme="light">
+      <div class="app-grid">
+        <div class="app-copy">
+          <div class="eyebrow dark">FOR SELLERS &amp; SUITES</div>
+          <h2 class="sec-title dark">Your whole operation on one screen</h2>
+          <p class="sec-lead dark">
+            Book island deliveries, manage overseas shopping suites, reconcile COD, and handle returns from one dashboard.
+          </p>
+
+          <ul class="app-features">
+            <li>
+              <span class="app-f-ico" aria-hidden="true">▤</span>
+              <div>
+                <strong>Bulk booking</strong>
+                <p>Upload 500 orders from a spreadsheet or sync your store in one go.</p>
+              </div>
+            </li>
+            <li>
+              <span class="app-f-ico" aria-hidden="true">⌖</span>
+              <div>
+                <strong>Live GPS dispatch</strong>
+                <p>See every rider, boat manifest, and parcel scan as it moves across atolls.</p>
+              </div>
+            </li>
+            <li>
+              <span class="app-f-ico" aria-hidden="true">∿</span>
+              <div>
+                <strong>COD &amp; suite ledger</strong>
+                <p>Every MVR collected and every overseas suite weight matched to its order.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mockup" aria-label="SpedEx seller portal preview">
+          <div class="mockup-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="mono url">portal.spedex.mv</span>
+          </div>
+          <div class="mockup-body">
+            <aside class="mockup-side" aria-hidden="true">
+              <div class="m-badge">
+                <svg viewBox="0 0 128 118" width="18" height="17">
+                  <path fill="#FFFFFF" fill-rule="evenodd" d="M 57.348 7.356 C 49.762 9.290, 41.703 13.537, 36.284 18.457 L 31.500 22.800 34 23.910 C 92.803 50.039, 120.582 61.616, 121.339 60.309 C 122.696 57.965, 120.215 43.149, 117.455 37.121 C 109.126 18.928, 91.436 7.225, 71 6.390 C 66.062 6.189, 60.341 6.593, 57.348 7.356 M 6 19.765 C 6 20.321, 8.020 23.639, 10.490 27.138 C 12.959 30.637, 16.107 35.335, 17.485 37.579 L 19.989 41.657 18.397 53.079 C 17.120 62.235, 17.032 65.523, 17.953 69.659 C 19.366 76.002, 25.734 89.360, 29.437 93.750 C 34.255 99.462, 35.294 98.710, 47.874 80.403 C 54.129 71.299, 59.304 63.275, 59.374 62.571 C 59.474 61.551, 42.909 47.940, 7.250 19.744 C 6.423 19.089, 6 19.097, 6 19.765 M 79 81.860 C 56.175 90.898, 37.275 98.493, 37 98.736 C 36.128 99.509, 42.280 103.948, 48.500 107.036 C 74.845 120.113, 110.417 104.387, 119.120 75.814 C 122.769 63.833, 125.602 63.406, 79 81.860" />
+                </svg>
+              </div>
+              <span></span><span></span><span></span><span></span>
+            </aside>
+
+            <div class="mockup-main">
+              <div class="m-head">
+                <div>
+                  <small>Good morning, Aishath</small>
+                  <h4>Today at a glance</h4>
+                </div>
+                <span class="m-cta">+ New booking</span>
+              </div>
+
+              <div class="m-kpis">
+                <div class="m-kpi">
+                  <small>In transit</small>
+                  <strong>146</strong>
+                  <span class="m-pos">18 since 9 am</span>
+                </div>
+                <div class="m-kpi">
+                  <small>Delivered today</small>
+                  <strong>384</strong>
+                  <span class="m-pos">98.6% on time</span>
+                </div>
+                <div class="m-kpi">
+                  <small>COD to pay out</small>
+                  <strong>MVR 68,450</strong>
+                  <span>Tomorrow, 10 am</span>
+                </div>
+              </div>
+
+              <div class="m-chart">
+                <div class="m-chart-head">
+                  <span>Parcels this week</span>
+                  <strong class="mono">2,418</strong>
+                </div>
+                <div class="m-bars" aria-hidden="true">
+                  <div><i style="height:48%"></i><span>Mon</span></div>
+                  <div><i style="height:64%"></i><span>Tue</span></div>
+                  <div><i style="height:56%"></i><span>Wed</span></div>
+                  <div><i style="height:78%"></i><span>Thu</span></div>
+                  <div><i style="height:72%"></i><span>Fri</span></div>
+                  <div><i class="is-peak" style="height:96%"></i><span>Sat</span></div>
+                  <div><i style="height:42%"></i><span>Sun</span></div>
+                </div>
+              </div>
+
+              <div class="m-table">
+                <div class="m-tr m-th">
+                  <span>Order</span><span>Destination</span><span>COD</span><span>Status</span>
+                </div>
+                <div class="m-tr">
+                  <span class="mono">SX 4821 7730</span><span>Hulhumalé</span><span>MVR 1,250</span><span class="st st-way">On the way</span>
+                </div>
+                <div class="m-tr">
+                  <span class="mono">SX 4821 7731</span><span>Addu City</span><span>MVR 2,980</span><span class="st st-ok">Delivered</span>
+                </div>
+                <div class="m-tr">
+                  <span class="mono">SX 4821 7732</span><span>Colombo Air</span><span>MVR 4,400</span><span class="st st-out">Out today</span>
+                </div>
+                <div class="m-tr">
+                  <span class="mono">SX 4821 7733</span><span>Malé</span><span>MVR 640</span><span class="st st-ok">Delivered</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. FAQ -->
+    <section class="lsec faq" id="faq" data-theme="light">
+      <div class="faq-grid">
+        <div class="faq-head">
+          <div class="eyebrow dark">QUESTIONS</div>
+          <h2 class="sec-title dark">Asked before your first parcel</h2>
+          <button type="button" class="faq-ask" data-open-talk>Still unsure? Ask us directly →</button>
+        </div>
+
+        <div class="faq-list">
+          <details>
+            <summary>Which islands and atolls do you deliver to?</summary>
+            <p>We deliver same-day across Greater Malé (Malé, Hulhumalé, Vilimalé) and run scheduled air and sea express routes to all 20 atolls across the Maldives.</p>
+          </details>
+          <details>
+            <summary>How do your overseas shopping suites work?</summary>
+            <p>When you open a SpedEx account, you get dedicated suite addresses in Sri Lanka, Malaysia, Dubai, China, the UK, and the US. Shop online, ship to your suite, and we consolidate and fly it to your door.</p>
+          </details>
+          <details>
+            <summary>When do I receive my cash on delivery payouts?</summary>
+            <p>COD funds collected by our riders are reconciled automatically against each order and transferred to your BML or MIB account the next working day.</p>
+          </details>
+          <details>
+            <summary>Is there a minimum number of parcels per month?</summary>
+            <p>No. You can book a single parcel or hundreds a day. Accounts shipping 250+ parcels a month unlock discounted business tier rates.</p>
+          </details>
+          <details>
+            <summary>Can you store and pack my inventory for me?</summary>
+            <p>Yes. Our Storage Suite &amp; Fulfilment service holds your stock in Malé or Hulhumalé, picks each order as it arrives, packs it in branded SpedEx boxes, and dispatches the same day.</p>
+          </details>
+          <details>
+            <summary>How does my customer track their parcel?</summary>
+            <p>Every booking generates a live tracking link sent via SMS and WhatsApp. Customers can also enter their SX tracking number right at the top of our site.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. GREEN CTA BANNER -->
+    <section class="cta" id="start" data-theme="brand">
+      <div class="cta-watermark" aria-hidden="true">
+        <svg viewBox="0 0 128 118" width="460" height="424">
+          <path fill="rgba(255,255,255,0.09)" fill-rule="evenodd" d="M 57.348 7.356 C 49.762 9.290, 41.703 13.537, 36.284 18.457 L 31.500 22.800 34 23.910 C 92.803 50.039, 120.582 61.616, 121.339 60.309 C 122.696 57.965, 120.215 43.149, 117.455 37.121 C 109.126 18.928, 91.436 7.225, 71 6.390 C 66.062 6.189, 60.341 6.593, 57.348 7.356 M 6 19.765 C 6 20.321, 8.020 23.639, 10.490 27.138 C 12.959 30.637, 16.107 35.335, 17.485 37.579 L 19.989 41.657 18.397 53.079 C 17.120 62.235, 17.032 65.523, 17.953 69.659 C 19.366 76.002, 25.734 89.360, 29.437 93.750 C 34.255 99.462, 35.294 98.710, 47.874 80.403 C 54.129 71.299, 59.304 63.275, 59.374 62.571 C 59.474 61.551, 42.909 47.940, 7.250 19.744 C 6.423 19.089, 6 19.097, 6 19.765 M 79 81.860 C 56.175 90.898, 37.275 98.493, 37 98.736 C 36.128 99.509, 42.280 103.948, 48.500 107.036 C 74.845 120.113, 110.417 104.387, 119.120 75.814 C 122.769 63.833, 125.602 63.406, 79 81.860" />
+        </svg>
+      </div>
+      <div class="cta-inner">
+        <div class="eyebrow">GET STARTED</div>
+        <h2 class="cta-title">Your next parcel is already waiting for a ride.</h2>
+        <p class="cta-sub">
+          Tell us what you ship and where it goes. We’ll set up your first pickup or overseas suite within a day.
+        </p>
+        <div class="cta-actions">
+          <button type="button" class="btn btn-white" data-open-talk>Open a business account</button>
+          <a href="#home" class="btn btn-outline-white">Track a parcel</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 12. FOOTER -->
+  <footer class="foot" id="contact" data-theme="dark">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="#home">
+          <img class="brand-logo" src="spedex-logo-white.svg" alt="SpedEx" height="28" />
+        </a>
+        <p>Delivering value, every time. Express courier, atoll logistics, and international freight corridors.</p>
+      </div>
+
+      <div class="foot-col">
+        <h4>SERVICES</h4>
+        <a href="#services">Same-day Malé</a>
+        <a href="#services">Atoll express</a>
+        <a href="#services">International suites</a>
+        <a href="#services">Fulfilment &amp; COD</a>
+      </div>
+
+      <div class="foot-col">
+        <h4>COMPANY</h4>
+        <a href="#numbers">About us</a>
+        <a href="#routes">Coverage</a>
+        <a href="#rates">Rates</a>
+        <a href="#app">For sellers</a>
+      </div>
+
+      <div class="foot-col">
+        <h4>HELP</h4>
+        <a href="#home">Track a parcel</a>
+        <a href="#faq">Questions</a>
+        <button type="button" class="foot-link-btn" data-open-talk>Contact us</button>
+      </div>
+
+      <div class="foot-news">
+        <h4>SHIPPING UPDATES, ONCE A MONTH</h4>
+        <form class="news-form" id="news-form" novalidate>
+          <input type="email" id="news-email" placeholder="you@store.mv" aria-label="Email address" required />
+          <button type="submit" class="btn btn-primary btn-sm">Subscribe</button>
+        </form>
+        <p class="news-msg" id="news-msg">No spam. Unsubscribe in one click.</p>
+      </div>
+    </div>
+
+    <div class="foot-giant" aria-hidden="true">
+      <img src="spedex-logo.svg" alt="" class="foot-word-svg" width="582" height="164" />
+    </div>
+
+    <div class="foot-bottom">
+      <span>SpedEx Express Courier Services — Delivering Value. Every Time.</span>
+      <span>Malé · Colombo · Kuala Lumpur · Dubai</span>
+    </div>
+  </footer>
+
+  <!-- NATIVE SLIDE-OVER DIALOG -->
+  <dialog id="talk" class="talk" closedby="any" aria-labelledby="talk-title">
+    <div class="talk-wrap">
+      <div class="talk-head">
+        <div>
+          <h1 id="talk-title">Talk with us</h1>
+          <p>Tell us what you ship. Someone from the SpedEx team replies within one working day.</p>
+        </div>
+        <button type="button" class="icon-close" id="talk-close" aria-label="Close dialog">×</button>
+      </div>
+
+      <form id="talk-form" class="talk-form" novalidate>
+        <div class="talk-block">
+          <span class="talk-lbl">What do you need?</span>
+          <div class="topic-pills" role="group" aria-label="Topic">
+            <button type="button" class="topic is-active" data-topic="Rates">Rates</button>
+            <button type="button" class="topic" data-topic="A pickup">A pickup</button>
+            <button type="button" class="topic" data-topic="A business account">A business account</button>
+            <button type="button" class="topic" data-topic="Overseas suite">Overseas suite</button>
+          </div>
+        </div>
+
+        <div class="talk-row">
+          <div class="field">
+            <label for="talk-name">Name</label>
+            <input id="talk-name" type="text" placeholder="Your name" required autofocus />
+          </div>
+          <div class="field">
+            <label for="talk-phone">Phone</label>
+            <input id="talk-phone" type="tel" placeholder="+960 7xx xxxx" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="talk-city">Hub / Atoll</label>
+          <select id="talk-city">
+            <option>Malé</option>
+            <option>Hulhumalé</option>
+            <option>Vilimalé</option>
+            <option>Addu City</option>
+            <option>Fuvahmulah</option>
+            <option>Kulhudhuffushi</option>
+            <option>Colombo / International</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="talk-msg">Message</label>
+          <textarea id="talk-msg" rows="4" placeholder="What you sell, roughly how many parcels a month, and where they go"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Send message</button>
+        <p class="talk-note" id="talk-note">Messages stay in your browser on this preview.</p>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
