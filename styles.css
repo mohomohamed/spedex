@@ -2062,6 +2062,12 @@ dialog.talk .field textarea {
     display: none;
   }
 
+  .stats-sticky {
+    align-items: flex-end;
+    padding-top: 72px;
+    padding-bottom: 32px;
+  }
+
   .stats-grid,
   .rates-grid,
   .app-grid,
@@ -2070,8 +2076,17 @@ dialog.talk .field textarea {
     gap: 32px;
   }
 
+  .stats-grid {
+    gap: 18px;
+  }
+
   .stats-stage-spacer {
-    min-height: 220px;
+    min-height: 36vh;
+  }
+
+  .stats-panel {
+    padding-top: 14px;
+    background: linear-gradient(180deg, rgba(5, 10, 6, 0) 0%, rgba(5, 10, 6, 0.85) 18%, rgba(5, 10, 6, 0.94) 100%);
   }
 
   .svc {
@@ -2114,6 +2129,23 @@ dialog.talk .field textarea {
     align-items: flex-start;
   }
 
+  .vestaboard {
+    min-width: 0;
+    padding: 18px 16px 14px;
+  }
+
+  .vb-grid {
+    gap: 5px 3px;
+  }
+
+  .flap {
+    font-size: clamp(0.56rem, 1.3vw, 0.82rem);
+  }
+
+  .flap.is-hdr {
+    font-size: clamp(0.46rem, 1vw, 0.64rem);
+  }
+
   .foot-top {
     grid-template-columns: 1fr 1fr;
   }
@@ -2131,6 +2163,109 @@ dialog.talk .field textarea {
   .foot {
     padding-left: 20px;
     padding-right: 20px;
+  }
+
+  .top-inner {
+    padding: 12px 16px;
+  }
+
+  .brand-logo {
+    height: 24px;
+  }
+
+  .top-cta {
+    padding: 9px 16px;
+    font-size: 0.82rem;
+  }
+
+  .track-row {
+    padding: 4px 4px 4px 10px;
+    gap: 6px;
+  }
+
+  .track-row input {
+    font-size: 0.82rem;
+  }
+
+  .stats-stage-spacer {
+    min-height: 34vh;
+  }
+
+  .lsec,
+  .routes {
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+
+  .vestaboard-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vestaboard {
+    min-width: 560px;
+    padding: 14px 12px 10px;
+  }
+
+  .vb-grid {
+    gap: 4px 2.5px;
+  }
+
+  .flap {
+    font-size: 0.62rem;
+  }
+
+  .flap.is-hdr {
+    font-size: 0.5rem;
+  }
+
+  .mockup-side {
+    display: none;
+  }
+
+  .mockup-body {
+    grid-template-columns: 1fr;
+  }
+
+  .mockup-main {
+    padding: 16px;
+  }
+
+  .m-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .m-table {
+    overflow-x: auto;
+  }
+
+  .m-tr {
+    min-width: 310px;
+    grid-template-columns: 1.2fr 0.95fr 0.85fr 0.9fr;
+    font-size: 0.72rem;
+    padding: 8px 10px;
+  }
+
+  .cta-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .foot {
+    padding-top: 56px;
+    padding-bottom: 28px;
+  }
+
+  .foot-giant {
+    margin: 40px auto 20px;
+  }
+
+  dialog.talk {
+    border-left: 0;
+  }
+
+  .talk-wrap {
+    padding: 20px;
   }
 
   .how-steps,
